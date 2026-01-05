@@ -1,0 +1,108 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Users collection
+    match /users/{userId} {
+      // Users can only read/write their own document
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if false; // Prevent accidental deletion
+
+      // User subcollections - all require ownership
+      match /settings/{document=**} {
+        allow read, write: if isOwner(userId);
+      }
+
+      match /gamification/{document=**} {
+        allow read, write: if isOwner(userId);
+      }
+
+      match /exerciseSessions/{sessionId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      match /exerciseRoutines/{routineId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      match /nutritionLogs/{date} {
+        allow read, write: if isOwner(userId);
+      }
+
+      match /hydrationLogs/{date} {
+        allow read, write: if isOwner(userId);
+      }
+
+      match /sleepEntries/{date} {
+        allow read, write: if isOwner(userId);
+      }
+
+      match /medicationLogs/{logId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      match /onOffStates/{stateId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      match /dbsSettings/{settingId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      match /symptomLogs/{logId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      match /moodEntries/{entryId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      match /journalEntries/{entryId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      match /achievements/{badgeId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId);
+        allow update, delete: if false;
+      }
+    }
+
+    // Global read-only collections
+    match /exercises/{exerciseId} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+
+    match /foods/{foodId} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+
+    match /visualizations/{visualizationId} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+
+    match /badges/{badgeId} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+
+    match /appConfig/{document=**} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+  }
+}
